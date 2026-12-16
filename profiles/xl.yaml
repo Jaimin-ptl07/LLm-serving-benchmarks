@@ -1,0 +1,11 @@
+name: xl
+description: ">= 140 GB GPUs (H200, B200, MI300X) -- one-GPU dense 31B serving"
+min_gpu_mem_gib: 140
+server:
+  model: google/gemma-4-31B-it        # gated: accept the licence on Hugging Face and export HF_TOKEN
+  flags:
+    max_model_len: 32768
+    gpu_memory_utilization: 0.90
+    seed: 0
+  env: {}
+startup_timeout_s: 3000                 # first start compiles kernels; later starts reuse the cache

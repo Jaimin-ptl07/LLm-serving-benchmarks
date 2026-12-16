@@ -1,0 +1,22 @@
+id: 01-concurrency
+title: "Concurrency: the latency-throughput curve"
+question: >
+  How do throughput and per-token latency change as more requests are in flight at once?
+expectation: >
+  Output throughput rises almost linearly at first (decode is memory-bandwidth bound, so a bigger batch
+  is nearly free), then flattens once the batch becomes compute bound or the KV cache fills. TPOT and ITL
+  grow with batch size. Past the knee TTFT jumps because new requests wait (`waiting` > 0). The knee is
+  the concurrency to run at.
+server: {}
+workload:
+  seed: 0
+  input_len: 1024
+  output_len: 256
+  num_requests: {per_level: 4, min: 32, max: 1024}
+  warmup_requests: 8
+load:
+  mode: concurrency
+  levels: [1, 2, 4, 8, 16, 32, 64, 128, 256]
+report:
+  x: concurrency
+  metrics: [output_tok_s, ttft_p50_ms, ttft_p99_ms, tpot_p50_ms, itl_p99_ms, kv_usage_max, waiting_max]

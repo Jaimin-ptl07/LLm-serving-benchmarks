@@ -1,0 +1,27 @@
+id: 07-prefix-caching
+title: "Prefix caching: reusing a shared system prompt"
+question: >
+  Many production prompts start with the same system prompt or document. How much prefill does
+  automatic prefix caching save as the shared part of a 4,096-token prompt grows?
+expectation: >
+  With caching off, TTFT does not depend on the shared prefix. With caching on, the cached blocks are
+  not recomputed: TTFT and effective prefill cost fall roughly in proportion to the shared fraction, and
+  the measured hit rate approaches shared_prefix_len / input_len. At 0 shared tokens caching costs nothing.
+variants:
+  - {name: caching-on, flags: {enable_prefix_caching: true}}
+  - {name: caching-off, flags: {enable_prefix_caching: false}}
+sweep:
+  workload:
+    shared_prefix_len: [0, 1024, 2048, 3072, 3840]
+workload:
+  seed: 0
+  input_len: 4096
+  output_len: 128
+  num_requests: 200
+  warmup_requests: 8
+load:
+  mode: concurrency
+  levels: [16]
+report:
+  x: shared_prefix_len
+  metrics: [ttft_p50_ms, ttft_p99_ms, prefix_hit_rate, e2e_p50_s, output_tok_s]

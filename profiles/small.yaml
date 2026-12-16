@@ -1,0 +1,11 @@
+name: small
+description: "24 GB GPUs (L4, A10G, RTX 3090/4090)"
+min_gpu_mem_gib: 24
+server:
+  model: Qwen/Qwen2.5-7B-Instruct     # ungated, ~15 GB of bf16 weights, 56 KiB of KV per token
+  flags:
+    max_model_len: 8192
+    gpu_memory_utilization: 0.90
+    seed: 0
+  env: {}
+startup_timeout_s: 1200

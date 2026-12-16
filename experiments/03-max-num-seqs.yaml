@@ -1,0 +1,26 @@
+id: 03-max-num-seqs
+title: "max_num_seqs: how many sequences share one forward pass"
+question: >
+  With 256 clients waiting, how do throughput, per-token latency and queueing change as the batch-size
+  cap (`--max-num-seqs`) grows?
+expectation: >
+  A small cap keeps TPOT low but leaves the GPU under-used: throughput is low and most requests wait
+  in vLLM's queue (high TTFT, `waiting` near 256 - cap). Raising it increases throughput until the KV
+  cache, not the cap, limits the batch (`kv_usage_max` near 100%, preemptions appear); beyond that the
+  cap stops mattering. TPOT rises with every step up.
+server: {}
+sweep:
+  server:
+    max_num_seqs: [8, 16, 32, 64, 128, 256]
+workload:
+  seed: 0
+  input_len: 512
+  output_len: 256
+  num_requests: 768
+  warmup_requests: 32
+load:
+  mode: concurrency
+  levels: [256]
+report:
+  x: max_num_seqs
+  metrics: [output_tok_s, tpot_p50_ms, ttft_p50_ms, ttft_p99_ms, running_mean, waiting_max, kv_usage_max, preemptions]

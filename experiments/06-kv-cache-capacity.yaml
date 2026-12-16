@@ -1,0 +1,32 @@
+id: 06-kv-cache-capacity
+title: "GPU memory and KV-cache saturation"
+question: >
+  `--gpu-memory-utilization` decides how much memory is left for the KV cache after the weights. What
+  happens to throughput, preemptions and queueing as that capacity shrinks under a load that needs more
+  KV than the GPU has?
+expectation: >
+  KV capacity (tokens) grows linearly with the memory fraction once the weights fit. Each sequence here
+  needs ~2,560 tokens, so the batch can never exceed capacity / 2,560 running sequences: below that,
+  `running` is capped by memory rather than `max_num_seqs`, `waiting` stays high and preemptions appear
+  when growing sequences overflow the cache. Throughput tracks capacity until the GPU becomes compute bound.
+server: {}
+sweep:
+  server:
+    gpu_memory_utilization: [0.5, 0.6, 0.7, 0.8, 0.9]
+profiles:
+  small:
+    sweep: {server: {gpu_memory_utilization: [0.75, 0.8, 0.85, 0.9, 0.95]}}
+  large:
+    sweep: {server: {gpu_memory_utilization: [0.75, 0.8, 0.85, 0.9, 0.95]}}
+workload:
+  seed: 0
+  input_len: 2048
+  output_len: 512
+  num_requests: 512
+  warmup_requests: 16
+load:
+  mode: concurrency
+  levels: [128]
+report:
+  x: gpu_memory_utilization
+  metrics: [kv_cache_tokens, output_tok_s, running_mean, waiting_max, preemptions, tpot_p50_ms, ttft_p99_ms]

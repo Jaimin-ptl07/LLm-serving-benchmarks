@@ -1,0 +1,30 @@
+id: 05-prompt-length
+title: "Prompt length: prefill cost and its effect on decode"
+question: >
+  At a fixed concurrency and output length, how do TTFT, prefill throughput and decode speed change as
+  the prompt grows from 128 tokens to the context limit?
+expectation: >
+  TTFT grows roughly linearly with prompt length (prefill is compute bound), bending upward for long
+  prompts as attention's quadratic term starts to count. TPOT also rises: every decode step reads the
+  whole KV cache of each sequence. KV usage grows with length until it caps the number of concurrent
+  sequences.
+server: {}
+sweep:
+  workload:
+    input_len: [128, 256, 512, 1024, 2048, 4096, 7936]
+workload:
+  seed: 0
+  output_len: 128
+  num_requests: 96
+  warmup_requests: 8
+load:
+  mode: concurrency
+  levels: [8]
+profiles:
+  large:
+    sweep: {workload: {input_len: [128, 512, 1024, 2048, 4096, 8192, 16000]}}
+  xl:
+    sweep: {workload: {input_len: [128, 512, 2048, 4096, 8192, 16384, 32000]}}
+report:
+  x: input_len
+  metrics: [ttft_p50_ms, ttft_p99_ms, input_tok_s, tpot_p50_ms, output_tok_s, kv_usage_max]

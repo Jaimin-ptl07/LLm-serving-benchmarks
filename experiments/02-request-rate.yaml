@@ -1,0 +1,24 @@
+id: 02-request-rate
+title: "Open-loop arrival rate: queueing and goodput"
+question: >
+  When requests arrive on their own schedule (Poisson), at what rate does the server stop keeping up,
+  and how much useful work (requests meeting the latency SLO) does it deliver beyond that point?
+expectation: >
+  Below capacity, latency is flat and throughput tracks the arrival rate. At capacity the queue grows
+  without bound for the length of the run: TTFT p99 explodes while output throughput plateaus, and
+  goodput (requests within the SLO) falls even though raw throughput does not. A closed-loop test
+  (experiment 01) hides this because its clients slow down with the server.
+server: {}
+workload:
+  seed: 0
+  input_len: 1024
+  output_len: 256
+  num_requests: {per_level: 90, min: 60, max: 1500}   # ~90 s of arrivals per rate
+  warmup_requests: 10
+load:
+  mode: rate
+  levels: [0.5, 1, 2, 4, 8, 16, 32]
+slo: {ttft_ms: 1000, tpot_ms: 60}
+report:
+  x: rate
+  metrics: [output_tok_s, goodput_req_s, slo_attainment, ttft_p50_ms, ttft_p99_ms, tpot_p50_ms, waiting_max]

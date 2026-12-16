@@ -1,0 +1,11 @@
+name: large
+description: "80 GB GPUs (A100 80GB, H100)"
+min_gpu_mem_gib: 80
+server:
+  model: google/gemma-3-27b-it        # gated: accept the licence on Hugging Face and export HF_TOKEN
+  flags:
+    max_model_len: 16384
+    gpu_memory_utilization: 0.90
+    seed: 0
+  env: {}
+startup_timeout_s: 1800

@@ -1,0 +1,28 @@
+id: 08-chunked-prefill
+title: "Chunked prefill on vs off: protecting decode from long prompts"
+question: >
+  Without chunked prefill a long prompt is processed in one step and every running decode waits for it.
+  How large are those stalls, and what does chunking cost the long requests?
+expectation: >
+  With chunking off, chat ITL p99 approaches the time to prefill a whole document (hundreds of ms on a
+  small GPU) while chat ITL p50 is unchanged: the damage is in the tail. Chunked prefill bounds each
+  stall to one budget-sized step, at the cost of a somewhat higher document TTFT.
+server:
+  max_num_seqs: 128
+variants:
+  - {name: chunked-2048, flags: {enable_chunked_prefill: true, max_num_batched_tokens: 2048}}
+  - {name: chunked-8192, flags: {enable_chunked_prefill: true, max_num_batched_tokens: 8192}}
+  - {name: no-chunking, flags: {enable_chunked_prefill: false, max_num_batched_tokens: "${flags.max_model_len}"}}
+workload:
+  seed: 0
+  num_requests: 400
+  warmup_requests: 20
+  classes:
+    - {name: chat, weight: 0.85, input_len: {dist: uniform, min: 128, max: 512}, output_len: 256}
+    - {name: document, weight: 0.15, input_len: 6144, output_len: 32}
+load:
+  mode: concurrency
+  levels: [32]
+report:
+  x: variant
+  metrics: [chat.itl_p99_ms, chat.itl_p50_ms, chat.tpot_p50_ms, document.ttft_p50_ms, output_tok_s]

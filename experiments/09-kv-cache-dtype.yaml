@@ -1,0 +1,25 @@
+id: 09-kv-cache-dtype
+title: "FP8 KV cache: twice the tokens in the same memory"
+question: >
+  Storing K and V in FP8 halves the bytes per token. Under the KV-bound load of experiment 06, how much
+  extra capacity, batch size and throughput does that buy, and does decode get slower?
+expectation: >
+  `kv_cache_tokens` roughly doubles, so more sequences run at once: fewer preemptions, lower waiting,
+  higher throughput on a KV-bound load. TPOT may move either way (less memory traffic vs. conversion
+  cost). Needs hardware/kernel support (Ada, Hopper, MI300 class); on older GPUs the server may refuse
+  to start. Output quality is not measured here: check it on your task before using FP8 KV.
+variants:
+  - {name: kv-auto, flags: {kv_cache_dtype: auto}}
+  - {name: kv-fp8, flags: {kv_cache_dtype: fp8}}
+workload:
+  seed: 0
+  input_len: 2048
+  output_len: 512
+  num_requests: 512
+  warmup_requests: 16
+load:
+  mode: concurrency
+  levels: [128]
+report:
+  x: variant
+  metrics: [kv_cache_tokens, output_tok_s, running_mean, preemptions, tpot_p50_ms, ttft_p99_ms]
