@@ -1,0 +1,21 @@
+{
+  "point": "max_num_batched_tokens=4096",
+  "swept": {
+    "max_num_batched_tokens": 4096
+  },
+  "flags": {
+    "max_model_len": 131072,
+    "gpu_memory_utilization": 0.65,
+    "seed": 0,
+    "max_num_seqs": 128,
+    "enable_chunked_prefill": true,
+    "max_num_batched_tokens": 4096
+  },
+  "model": "google/gemma-4-31B-it",
+  "runtime": "external",
+  "managed": false,
+  "vllm_version": "0.19.1+rocm7.13.0rc2",
+  "startup_s": 0.05187469255179167,
+  "image": null,
+  "image_digest": null
+}

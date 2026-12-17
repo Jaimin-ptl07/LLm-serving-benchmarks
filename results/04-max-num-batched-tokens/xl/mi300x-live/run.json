@@ -1,0 +1,104 @@
+{
+  "experiment_id": "04-max-num-batched-tokens",
+  "profile": "xl",
+  "runtime": "external",
+  "model": "google/gemma-4-31B-it",
+  "environment": {
+    "timestamp": "2026-12-16T20:14:29+00:00",
+    "llmbench_version": "0.1.0",
+    "repo_commit": "c174c39-dirty",
+    "python": "3.12.3",
+    "os": "Linux 6.8.0-124-generic",
+    "gpu": {
+      "vendor": "amd",
+      "name": "AMD Instinct MI300X VF",
+      "memory_gib": 191.7,
+      "driver": null
+    }
+  },
+  "experiment": {
+    "id": "04-max-num-batched-tokens",
+    "title": "max_num_batched_tokens: the prefill/decode trade-off",
+    "question": "Chat requests are decoding while long documents arrive. How does the per-step token budget (`--max-num-batched-tokens`) trade the documents' TTFT against the chat requests' token cadence?\n",
+    "expectation": "Every engine step runs all decode tokens plus as much prefill as the budget allows (chunked prefill). A small budget slices a long prompt into many small chunks: chat ITL stays smooth, but documents wait longer for their first token. A large budget prefills a document in one or two big steps: document TTFT drops, but every chat request stalls for those steps, so chat ITL p99 rises. Throughput moves much less than either latency.\n",
+    "server": {
+      "max_num_seqs": 128,
+      "enable_chunked_prefill": true,
+      "gpu_memory_utilization": 0.65,
+      "max_model_len": 131072
+    },
+    "sweep": {
+      "server": {
+        "max_num_batched_tokens": [
+          512,
+          1024,
+          2048,
+          4096,
+          8192,
+          16384
+        ]
+      }
+    },
+    "workload": {
+      "seed": 0,
+      "num_requests": 400,
+      "warmup_requests": 20,
+      "classes": [
+        {
+          "name": "chat",
+          "weight": 0.85,
+          "input_len": {
+            "dist": "uniform",
+            "min": 128,
+            "max": 512
+          },
+          "output_len": 256
+        },
+        {
+          "name": "document",
+          "weight": 0.15,
+          "input_len": 6144,
+          "output_len": 32
+        }
+      ]
+    },
+    "load": {
+      "mode": "concurrency",
+      "levels": [
+        32
+      ]
+    },
+    "report": {
+      "x": "max_num_batched_tokens",
+      "metrics": [
+        "document.ttft_p50_ms",
+        "chat.itl_p99_ms",
+        "chat.tpot_p50_ms",
+        "chat.ttft_p50_ms",
+        "output_tok_s",
+        "input_tok_s"
+      ]
+    }
+  },
+  "profile_spec": {
+    "name": "xl",
+    "description": ">= 140 GB GPUs (H200, B200, MI300X) -- one-GPU dense 31B serving",
+    "min_gpu_mem_gib": 140,
+    "server": {
+      "model": "google/gemma-4-31B-it",
+      "flags": {
+        "max_model_len": 32768,
+        "gpu_memory_utilization": 0.9,
+        "seed": 0
+      },
+      "env": {}
+    },
+    "startup_timeout_s": 3000
+  },
+  "overrides": {
+    "server": {
+      "gpu_memory_utilization": 0.65,
+      "max_model_len": 131072
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "experiment_id": "01-concurrency",
+  "profile": "xl",
+  "runtime": "external",
+  "model": "google/gemma-4-31B-it",
+  "environment": {
+    "timestamp": "2026-12-16T16:31:30+00:00",
+    "llmbench_version": "0.1.0",
+    "repo_commit": "c174c39",
+    "python": "3.12.3",
+    "os": "Linux 6.8.0-124-generic",
+    "gpu": {
+      "vendor": "amd",
+      "name": "AMD Instinct MI300X VF",
+      "memory_gib": 191.7,
+      "driver": null
+    }
+  },
+  "experiment": {
+    "id": "01-concurrency",
+    "title": "Concurrency: the latency-throughput curve",
+    "question": "How do throughput and per-token latency change as more requests are in flight at once?\n",
+    "expectation": "Output throughput rises almost linearly at first (decode is memory-bandwidth bound, so a bigger batch is nearly free), then flattens once the batch becomes compute bound or the KV cache fills. TPOT and ITL grow with batch size. Past the knee TTFT jumps because new requests wait (`waiting` > 0). The knee is the concurrency to run at.\n",
+    "server": {
+      "gpu_memory_utilization": 0.65,
+      "max_model_len": 131072
+    },
+    "workload": {
+      "seed": 0,
+      "input_len": 1024,
+      "output_len": 256,
+      "num_requests": {
+        "per_level": 4,
+        "min": 32,
+        "max": 1024
+      },
+      "warmup_requests": 8
+    },
+    "load": {
+      "mode": "concurrency",
+      "levels": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256
+      ]
+    },
+    "report": {
+      "x": "concurrency",
+      "metrics": [
+        "output_tok_s",
+        "ttft_p50_ms",
+        "ttft_p99_ms",
+        "tpot_p50_ms",
+        "itl_p99_ms",
+        "kv_usage_max",
+        "waiting_max"
+      ]
+    }
+  },
+  "profile_spec": {
+    "name": "xl",
+    "description": ">= 140 GB GPUs (H200, B200, MI300X) -- one-GPU dense 31B serving",
+    "min_gpu_mem_gib": 140,
+    "server": {
+      "model": "google/gemma-4-31B-it",
+      "flags": {
+        "max_model_len": 32768,
+        "gpu_memory_utilization": 0.9,
+        "seed": 0
+      },
+      "env": {}
+    },
+    "startup_timeout_s": 3000
+  },
+  "overrides": {
+    "server": {
+      "gpu_memory_utilization": 0.65,
+      "max_model_len": 131072
+    }
+  }
+}

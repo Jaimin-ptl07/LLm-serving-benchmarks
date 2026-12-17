@@ -1,0 +1,138 @@
+{
+  "experiment_id": "04-max-num-batched-tokens",
+  "profile": "xl",
+  "tag": "mi300x-live",
+  "model": "google/gemma-4-31B-it",
+  "server_point": "max_num_batched_tokens=2048",
+  "workload_point": "default",
+  "swept": {
+    "max_num_batched_tokens": 2048
+  },
+  "load_mode": "concurrency",
+  "load_level": 32.0,
+  "num_requests": 400,
+  "warmup_requests": 20,
+  "server": {
+    "point": "max_num_batched_tokens=2048",
+    "model": "google/gemma-4-31B-it",
+    "runtime": "external",
+    "managed": false,
+    "vllm_version": "0.19.1+rocm7.13.0rc2",
+    "startup_s": 0.09483776800334454,
+    "image": null,
+    "image_digest": null
+  },
+  "flags": {
+    "max_model_len": 131072,
+    "gpu_memory_utilization": 0.65,
+    "seed": 0,
+    "max_num_seqs": 128,
+    "enable_chunked_prefill": true,
+    "max_num_batched_tokens": 2048
+  },
+  "workload": {
+    "seed": 0,
+    "num_requests": 400,
+    "warmup_requests": 20,
+    "classes": [
+      {
+        "name": "chat",
+        "weight": 0.85,
+        "input_len": {
+          "dist": "uniform",
+          "min": 128,
+          "max": 512
+        },
+        "output_len": 256
+      },
+      {
+        "name": "document",
+        "weight": 0.15,
+        "input_len": 6144,
+        "output_len": 32
+      }
+    ]
+  },
+  "metrics": {
+    "requests_ok": 400,
+    "requests_failed": 0,
+    "first_error": null,
+    "duration_s": 162.32699279952794,
+    "request_throughput": 2.4641619554549106,
+    "output_tok_s": 554.9292723684459,
+    "input_tok_s": 2768.2457011629353,
+    "total_tok_s": 3323.1749735313815,
+    "mean_input_len": 1123.4025,
+    "mean_output_len": 225.2,
+    "ttft_mean_ms": 668.7331755529158,
+    "ttft_p50_ms": 244.68427104875445,
+    "ttft_p90_ms": 1355.8796176686885,
+    "ttft_p99_ms": 5071.870291205114,
+    "tpot_mean_ms": 52.23872961469347,
+    "tpot_p50_ms": 49.487611653246724,
+    "tpot_p90_ms": 70.02442169861467,
+    "tpot_p99_ms": 107.30848181211647,
+    "itl_mean_ms": 50.580975110580304,
+    "itl_p50_ms": 29.589870013296604,
+    "itl_p90_ms": 69.82441414147615,
+    "itl_p99_ms": 367.23029560409486,
+    "e2e_mean_s": 12.010100809214636,
+    "e2e_p50_s": 12.76874986011535,
+    "e2e_p90_s": 16.79578517572954,
+    "e2e_p99_s": 19.60240481239743,
+    "classes": {
+      "chat": {
+        "requests_ok": 345,
+        "ttft_mean_ms": 526.067904971432,
+        "ttft_p50_ms": 199.77464526891708,
+        "ttft_p90_ms": 1274.9411156401038,
+        "ttft_p99_ms": 5061.990028731525,
+        "tpot_mean_ms": 50.32074024640903,
+        "tpot_p50_ms": 49.48082885832763,
+        "tpot_p90_ms": 65.77022438394089,
+        "tpot_p99_ms": 73.2630610858985,
+        "itl_mean_ms": 50.31622662019217,
+        "itl_p50_ms": 29.47444748133421,
+        "itl_p90_ms": 69.22193337231879,
+        "itl_p99_ms": 367.2075725160539,
+        "e2e_mean_s": 13.357856667805732,
+        "e2e_p50_s": 13.203336998820305,
+        "e2e_p90_s": 17.00169072058052,
+        "e2e_p99_s": 19.778257711604237
+      },
+      "document": {
+        "requests_ok": 55,
+        "ttft_mean_ms": 1563.6335092004051,
+        "ttft_p50_ms": 1299.1253659129143,
+        "ttft_p90_ms": 2181.148543022573,
+        "ttft_p99_ms": 5378.591784592719,
+        "tpot_mean_ms": 64.26975383393226,
+        "tpot_p50_ms": 56.241104920064245,
+        "tpot_p90_ms": 104.18655744964077,
+        "tpot_p99_ms": 149.25468204723254,
+        "itl_mean_ms": 64.24153138148732,
+        "itl_p50_ms": 34.248774871230125,
+        "itl_p90_ms": 109.39867533743374,
+        "itl_p99_ms": 367.691387347877,
+        "e2e_mean_s": 3.555995878052305,
+        "e2e_p50_s": 3.2782957712188363,
+        "e2e_p90_s": 5.065052646398544,
+        "e2e_p99_s": 8.216147002447396
+      }
+    },
+    "running_mean": 29.938271604938272,
+    "running_max": 32.0,
+    "waiting_mean": 0.7222222222222222,
+    "waiting_max": 24.0,
+    "kv_usage_mean": 20.864331254671047,
+    "kv_usage_max": 26.41312632888033,
+    "preemptions": 0.0,
+    "prefix_hits": 288.0,
+    "prefix_queries": 473582.0,
+    "prefix_hit_rate": 0.06081312212035086,
+    "gpu_util_mean": 99.23684210526316,
+    "gpu_mem_used_max_gib": 173.85830688476562,
+    "gpu_mem_total_gib": 191.6875,
+    "gpu_power_mean_w": 744.5
+  }
+}

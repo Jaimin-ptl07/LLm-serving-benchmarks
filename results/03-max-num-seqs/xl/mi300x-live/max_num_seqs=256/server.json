@@ -1,0 +1,19 @@
+{
+  "point": "max_num_seqs=256",
+  "swept": {
+    "max_num_seqs": 256
+  },
+  "flags": {
+    "max_model_len": 131072,
+    "gpu_memory_utilization": 0.65,
+    "seed": 0,
+    "max_num_seqs": 256
+  },
+  "model": "google/gemma-4-31B-it",
+  "runtime": "external",
+  "managed": false,
+  "vllm_version": "0.19.1+rocm7.13.0rc2",
+  "startup_s": 0.044744232669472694,
+  "image": null,
+  "image_digest": null
+}

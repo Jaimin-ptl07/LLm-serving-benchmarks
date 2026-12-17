@@ -1,0 +1,86 @@
+{
+  "experiment_id": "05-prompt-length",
+  "profile": "xl",
+  "runtime": "external",
+  "model": "google/gemma-4-31B-it",
+  "environment": {
+    "timestamp": "2026-12-16T16:49:22+00:00",
+    "llmbench_version": "0.1.0",
+    "repo_commit": "c174c39-dirty",
+    "python": "3.12.3",
+    "os": "Linux 6.8.0-124-generic",
+    "gpu": {
+      "vendor": "amd",
+      "name": "AMD Instinct MI300X VF",
+      "memory_gib": 191.7,
+      "driver": null
+    }
+  },
+  "experiment": {
+    "id": "05-prompt-length",
+    "title": "Prompt length: prefill cost and its effect on decode",
+    "question": "At a fixed concurrency and output length, how do TTFT, prefill throughput and decode speed change as the prompt grows from 128 tokens to the context limit?\n",
+    "expectation": "TTFT grows roughly linearly with prompt length (prefill is compute bound), bending upward for long prompts as attention's quadratic term starts to count. TPOT also rises: every decode step reads the whole KV cache of each sequence. KV usage grows with length until it caps the number of concurrent sequences.\n",
+    "server": {
+      "gpu_memory_utilization": 0.65,
+      "max_model_len": 131072
+    },
+    "sweep": {
+      "workload": {
+        "input_len": [
+          128,
+          512,
+          2048,
+          4096,
+          8192,
+          16384,
+          32000
+        ]
+      }
+    },
+    "workload": {
+      "seed": 0,
+      "output_len": 128,
+      "num_requests": 96,
+      "warmup_requests": 8
+    },
+    "load": {
+      "mode": "concurrency",
+      "levels": [
+        8
+      ]
+    },
+    "report": {
+      "x": "input_len",
+      "metrics": [
+        "ttft_p50_ms",
+        "ttft_p99_ms",
+        "input_tok_s",
+        "tpot_p50_ms",
+        "output_tok_s",
+        "kv_usage_max"
+      ]
+    }
+  },
+  "profile_spec": {
+    "name": "xl",
+    "description": ">= 140 GB GPUs (H200, B200, MI300X) -- one-GPU dense 31B serving",
+    "min_gpu_mem_gib": 140,
+    "server": {
+      "model": "google/gemma-4-31B-it",
+      "flags": {
+        "max_model_len": 32768,
+        "gpu_memory_utilization": 0.9,
+        "seed": 0
+      },
+      "env": {}
+    },
+    "startup_timeout_s": 3000
+  },
+  "overrides": {
+    "server": {
+      "gpu_memory_utilization": 0.65,
+      "max_model_len": 131072
+    }
+  }
+}
